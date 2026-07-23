@@ -1,52 +1,55 @@
 "use client";
 
 import { useForm } from "react-hook-form";
-import { useState } from "react";
 import FileUpload from "@/components/FileUpload";
+import { useLoan } from "@/context/LoanContext";
 
 type FormData = {
-  type: "employee" | "self";
-  company?: string;
+  employmentType: "employed" | "self-employed";
+  companyName?: string;
   income?: string;
   businessName?: string;
   turnover?: string;
   businessType?: string;
+  incomeProof?: string;
 };
 
 export default function Employment({ next, back }: any) {
-  const { register, handleSubmit, watch } = useForm<FormData>();
-  const [file, setFile] = useState<File | null>(null);
+  const { data, updateData } = useLoan();
 
-  const type = watch("type");
+  const { register, handleSubmit, watch } = useForm<FormData>({
+    defaultValues: data,
+  });
 
-  const onSubmit = (data: FormData) => {
-    next({
-      ...data,
-      document: file,
-    });
+  const employmentType = watch("employmentType");
+
+  const onSubmit = (formData: FormData) => {
+    updateData(formData); // save step data
+    next(formData);       // move to next step
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
 
+      {/* TITLE */}
       <h2 className="text-xl font-semibold">Employment Details</h2>
 
-      {/* SELECT TYPE */}
+      {/* EMPLOYMENT TYPE */}
       <select
-        {...register("type", { required: true })}
+        {...register("employmentType", { required: true })}
         className="input"
       >
         <option value="">Select Employment Type</option>
-        <option value="employee">Employee</option>
-        <option value="self">Self Employed</option>
+        <option value="employed">Employed</option>
+        <option value="self-employed">Self Employed</option>
       </select>
 
-      {/* ================= EMPLOYEE ================= */}
-      {type === "employee" && (
+      {/* ================= EMPLOYED ================= */}
+      {employmentType === "employed" && (
         <div className="space-y-4">
 
           <input
-            {...register("company", { required: true })}
+            {...register("companyName", { required: true })}
             placeholder="Company Name"
             className="input"
           />
@@ -59,14 +62,17 @@ export default function Employment({ next, back }: any) {
 
           <FileUpload
             label="Upload Salary Slip"
-            onChange={(file: File) => setFile(file)}
+            defaultValue={data?.incomeProof}
+            onUpload={(url: string | null) => {
+              updateData({ incomeProof: url || "" });
+            }}
           />
 
         </div>
       )}
 
       {/* ================= SELF EMPLOYED ================= */}
-      {type === "self" && (
+      {employmentType === "self-employed" && (
         <div className="space-y-4">
 
           <input
@@ -86,14 +92,17 @@ export default function Employment({ next, back }: any) {
             className="input"
           >
             <option value="">Business Type (Optional)</option>
-            <option>Proprietorship</option>
-            <option>Partnership</option>
-            <option>Private Ltd</option>
+            <option value="proprietorship">Proprietorship</option>
+            <option value="partnership">Partnership</option>
+            <option value="pvt-ltd">Private Ltd</option>
           </select>
 
           <FileUpload
             label="Upload ITR / Business Proof"
-            onChange={(file: File) => setFile(file)}
+            defaultValue={data?.incomeProof}
+            onUpload={(url: string | null) => {
+              updateData({ incomeProof: url || "" });
+            }}
           />
 
         </div>
@@ -109,7 +118,7 @@ export default function Employment({ next, back }: any) {
           Back
         </button>
 
-        <button className="btn-primary">
+        <button type="submit" className="btn-primary">
           Continue
         </button>
       </div>

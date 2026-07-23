@@ -5,11 +5,12 @@
     "target": "ES2021",
     "rootDir": "./src",
     "outDir": "./dist",
-    "types": ["node"],
+    "types": ["node", "express", "multer"],
     "esModuleInterop": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "ignoreDeprecations": "6.0"
   },
-  "exclude": ["node_modules", "dist", "test"]
+   "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "test","prisma"]
 }
