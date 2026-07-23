@@ -1280,7 +1280,10 @@ export namespace Prisma {
      * // Get one Bank
      * const bank = await prisma.bank.findFirst({
      *   where: {
-     *     // ... provide filter here
+     *     code: {
+      equals: dto.bankCode,
+      mode: "insensitive", // 👈 important
+    },
      *   }
      * })
      */

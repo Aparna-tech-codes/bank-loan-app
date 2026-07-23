@@ -15,10 +15,10 @@ export class CreateLoanDto {
   companyName?: string;
   businessName?: string;
 
-  income?: number;
-  turnover?: number;
+ income?: string;
+turnover?: string;
+goldWeight?: string;
 
-  goldWeight?: number;
   goldType?: string;
 
   photo?: string;

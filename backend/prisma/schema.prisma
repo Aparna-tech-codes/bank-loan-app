@@ -49,11 +49,23 @@ model LoanApplication {
   addressProof    String?
   incomeProof     String?
 
-  createdAt       DateTime @default(now())
+  status          String   @default("pending")
+createdAt       DateTime @default(now())
 }
 
 model User {
-  id    String @id @default(uuid())
-  name  String
-  email String @unique
+  id        String   @id @default(uuid())
+  name      String?
+  email     String?  @unique
+  mobile    String   @unique
+  currentAddress  String
+  permanentAddress String
+  createdAt DateTime @default(now())
+}
+
+model OTP {
+  id      String @id @default(uuid())
+  mobile  String
+  code    String
+  expiresAt DateTime
 }

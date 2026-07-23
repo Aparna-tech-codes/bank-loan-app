@@ -6,43 +6,52 @@ import { CreateLoanDto } from './dto/create-loan.dto';
 export class LoanService {
   constructor(private prisma: PrismaService) {}
 
-  async createLoan(dto: CreateLoanDto) {
-    const bank = await this.prisma.bank.findUnique({
-      where: { code: dto.bankCode },
-    });
+ async createLoan(dto: CreateLoanDto) {
+  console.log("DTO RECEIVED 👉", dto);
 
-    if (!bank) {
-      throw new Error('Bank not found');
-    }
+  const bank = await this.prisma.bank.findUnique({
+    where: { code: dto.bankCode },
+  });
 
-    return this.prisma.loanApplication.create({
-      data: {
-        bankId: bank.id,
-        loanType: dto.loanType,
+  console.log("BANK FOUND 👉", bank);
 
-        fullName: dto.fullName,
-        email: dto.email,
-        mobile: dto.mobile,
-        dob: new Date(dto.dob),
-
-        currentAddress: dto.currentAddress,
-        permanentAddress: dto.permanentAddress,
-
-        employmentType: dto.employmentType,
-        companyName: dto.companyName,
-        businessName: dto.businessName,
-
-        income: dto.income,
-        turnover: dto.turnover,
-
-        goldWeight: dto.goldWeight,
-        goldType: dto.goldType,
-
-        photo: dto.photo,
-        idProof: dto.idProof,
-        addressProof: dto.addressProof,
-        incomeProof: dto.incomeProof,
-      },
-    });
+  if (!bank) {
+    throw new Error('Bank not found');
   }
+
+  return this.prisma.loanApplication.create({
+    data: {
+      bankId: bank.id,
+      loanType: dto.loanType,
+
+      fullName: dto.fullName,
+      email: dto.email,
+      mobile: dto.mobile,
+      dob: new Date(dto.dob),
+
+      currentAddress: dto.currentAddress,
+      permanentAddress: dto.permanentAddress,
+
+      employmentType: dto.employmentType,
+      companyName: dto.companyName,
+      businessName: dto.businessName,
+
+
+      income: dto.income ? parseFloat(dto.income as any) : null,
+      turnover: dto.turnover ? parseFloat(dto.turnover as any) : null,
+
+      goldWeight: dto.goldWeight
+        ? parseFloat(dto.goldWeight as any)
+        : null,
+      goldType: dto.goldType,
+
+      photo: dto.photo,
+      idProof: dto.idProof,
+      addressProof: dto.addressProof,
+      incomeProof: dto.incomeProof,
+    },
+  });
+}
+
+  
 }
