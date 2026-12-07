@@ -1,0 +1,30 @@
+risk-anlyzer run cammands
+
+Remove-Item -Recurse -Force packages/*/dist
+Remove-Item -Recurse -Force packages/*/*.tsbuildinfo
+Remove-Item -Recurse -Force .turbo
+
+pnpm install
+
+pnpm --filter @loan-risk/logger build
+pnpm --filter @loan-risk/core build
+pnpm --filter @loan-risk/http-api build
+
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm test
+
+
+==========================
+for resume
+
+TEP 5 — Add Project to Resume
+
+You can now professionally add:
+
+Built and published a production-ready TypeScript monorepo loan risk analysis ecosystem using TurboRepo, PNPM workspace, CI/CD pipelines, plugin architecture, and npm package publishing.
+
+Tech stack:
+
+TypeScript, Node.js, Express, TurboRepo, PNPM, Vitest, GitHub Actions, Swagger

@@ -9,7 +9,7 @@ export default async function BankLayout({
   children: React.ReactNode;
   params: Promise<{ bank: string }>;
 }) {
-  const { bank } = await params; // ✅ FIX
+  const { bank } = await params; 
 
   return (
     <ThemeProvider bank={bank as BankKey}>

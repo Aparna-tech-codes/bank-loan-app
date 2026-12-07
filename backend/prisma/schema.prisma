@@ -7,65 +7,162 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Bank {
-  id        String  @id @default(uuid())
-  name      String
-  code      String  @unique   // hdfc, icici
-  theme     Json?
+// ============================================================
+// BANK
+// ============================================================
 
-  loans     LoanApplication[]
+model Bank {
+  id    String @id @default(uuid())
+  name  String
+  code  String @unique
+  theme Json?
+
+  loans    LoanApplication[]
+  products BankLoanProduct[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
+// ============================================================
+// BANK LOAN PRODUCT
+// ============================================================
+
+model BankLoanProduct {
+  id String @id @default(uuid())
+
+  bankId String
+  bank   Bank   @relation(fields: [bankId], references: [id], onDelete: Cascade)
+
+  loanType String
+  enabled  Boolean @default(true)
+
+  config Json?
+
+  applications LoanApplication[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([bankId, loanType])
+  @@index([bankId])
+}
+
+// ============================================================
+// USER / CUSTOMER
+// ============================================================
+
+model User {
+  id String @id @default(uuid())
+
+  name String?
+
+  email String? @unique
+
+  mobile String @unique
+
+  currentAddress   String
+  permanentAddress String
+
+  createdAt DateTime @default(now())
+
+  loanApplications LoanApplication[]
+}
+
+// ============================================================
+// LOAN APPLICATION
+// ============================================================
+
 model LoanApplication {
-  id              String   @id @default(uuid())
+  id String @id @default(uuid())
 
-  bankId          String
-  bank            Bank     @relation(fields: [bankId], references: [id])
+  applicationNumber String @unique
 
-  loanType        String   // personal | gold | business
+  // USER
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // PERSONAL INFO
-  fullName        String
-  email           String
-  mobile          String
-  dob             DateTime
-  currentAddress  String
+  // BANK
+  bankId String
+  bank   Bank   @relation(fields: [bankId], references: [id], onDelete: Cascade)
+
+  // BANK-SPECIFIC LOAN PRODUCT
+  bankLoanProductId String?
+  bankLoanProduct   BankLoanProduct? @relation(fields: [bankLoanProductId], references: [id], onDelete: SetNull)
+
+  // LOAN
+  loanType String
+  purpose  String?
+
+  status String @default("pending")
+
+  requestedAmount Float?
+  tenureMonths    Int?
+
+  // PERSONAL INFORMATION
+  fullName String
+  email    String
+  mobile   String
+  dob      DateTime
+
+  currentAddress   String
   permanentAddress String
 
   // EMPLOYMENT
-  employmentType  String   // employed | self-employed
-  companyName     String?
-  businessName    String?
-  income          Float?
-  turnover        Float?
+  employmentType String?
+  companyName    String?
+  businessName   String?
+
+  income   Float?
+  turnover Float?
 
   // GOLD LOAN
-  goldWeight      Float?
-  goldType        String?
+  goldWeight Float?
+  goldType   String?
 
   // DOCUMENTS
-  photo           String?
-  idProof         String?
-  addressProof    String?
-  incomeProof     String?
+  photo        String?
+  idProof      String?
+  addressProof String?
+  incomeProof  String?
 
-  status          String   @default("pending")
-createdAt       DateTime @default(now())
+  // TIMESTAMPS
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  submittedAt DateTime?
+
+  // INDEXES
+  @@index([userId])
+  @@index([bankId])
+  @@index([bankLoanProductId])
+  @@index([loanType])
+  @@index([status])
+  @@index([userId, bankId])
 }
 
-model User {
-  id        String   @id @default(uuid())
-  name      String?
-  email     String?  @unique
-  mobile    String   @unique
-  currentAddress  String
-  permanentAddress String
-  createdAt DateTime @default(now())
-}
+// ============================================================
+// OTP
+// ============================================================
 
 model OTP {
-  id      String @id @default(uuid())
-  mobile  String
-  code    String
+  id        String   @id @default(uuid())
+  mobile    String
+  code      String
   expiresAt DateTime
+
+  createdAt DateTime @default(now())
+
+  @@index([mobile])
+}
+
+// ============================================================
+// APPLICATION NUMBER SEQUENCE
+// ============================================================
+
+model ApplicationSequence {
+  bankCode String
+  year     Int
+  value    Int    @default(0)
+
+  @@id([bankCode, year])
 }

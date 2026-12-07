@@ -1,0 +1,11 @@
+export enum EmploymentType {
+  SALARIED = "SALARIED",
+
+  SELF_EMPLOYED = "SELF_EMPLOYED",
+
+  BUSINESS = "BUSINESS",
+
+  PROFESSIONAL = "PROFESSIONAL",
+
+  RETIRED = "RETIRED",
+}
