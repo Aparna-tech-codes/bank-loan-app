@@ -1,88 +1,225 @@
 "use client";
 
 import { useForm } from "react-hook-form";
-import FileUpload from "@/components/FileUpload";
-import { useLoan } from "@/context/LoanContext";
 
-type FormData = {
-  employmentType: "employed" | "self-employed";
-  companyName?: string;
-  income?: string;
-  businessName?: string;
-  turnover?: string;
-  businessType?: string;
-  incomeProof?: string;
+import FileUpload from "@/components/FileUpload";
+import { useLoanContext } from "@/context/LoanContext";
+import {
+  DocumentType
+} from "@/models/loan";
+
+import {
+  EmploymentType,
+  LoanApplication,
+  LoanDocument,
+} from "@/models/loan";
+
+type EmploymentForm = {
+  employmentType: EmploymentType;
+
+  companyName: string;
+
+  monthlyIncome: number;
+
+  businessName: string;
+
+  annualTurnover: number;
+
+  businessType: string;
 };
 
-export default function Employment({ next, back }: any) {
-  const { data, updateData } = useLoan();
+interface Props {
+  next: () => void;
+  back: () => void;
+}
 
-  const { register, handleSubmit, watch } = useForm<FormData>({
-    defaultValues: data,
-  });
+export default function Employment({
+  next,
+  back,
+}: Props) {
+  const { loan, setLoan } = useLoanContext();
+
+  const { register, handleSubmit, watch } =
+    useForm<EmploymentForm>({
+      defaultValues: {
+        employmentType:
+          loan.employment?.employmentType ??
+          EmploymentType.SALARIED,
+
+        companyName:
+          loan.employment?.companyName ?? "",
+
+        monthlyIncome:
+          loan.employment?.monthlyIncome ?? 0,
+
+        businessName:
+          loan.business?.businessName ?? "",
+
+        annualTurnover:
+          loan.business?.annualTurnover ?? 0,
+
+        businessType:
+          loan.business?.businessType ?? "",
+      },
+    });
 
   const employmentType = watch("employmentType");
 
-  const onSubmit = (formData: FormData) => {
-    updateData(formData); // save step data
-    next(formData);       // move to next step
+  const onSubmit = (form: EmploymentForm) => {
+    setLoan((prev: LoanApplication) => ({
+      ...prev,
+
+      employment:
+        form.employmentType ===
+        EmploymentType.SALARIED
+          ? {
+              ...prev.employment!,
+
+              employmentType:
+                EmploymentType.SALARIED,
+
+              companyName: form.companyName,
+
+              monthlyIncome: Number(
+                form.monthlyIncome
+              ),
+            }
+          : undefined,
+
+      business:
+        form.employmentType ===
+        EmploymentType.SELF_EMPLOYED
+          ? {
+              ...prev.business,
+
+              businessName: form.businessName,
+
+              businessType:
+                form.businessType,
+
+              annualTurnover: Number(
+                form.annualTurnover
+              ),
+
+              registrationNumber:
+                prev.business
+                  ?.registrationNumber ?? "",
+
+              gstNumber:
+                prev.business?.gstNumber ??
+                "",
+
+              yearsInBusiness:
+                prev.business
+                  ?.yearsInBusiness ?? 0,
+            }
+          : undefined,
+
+      updatedAt: new Date(),
+    }));
+
+    next();
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="space-y-6"
+    >
+      <h2 className="text-xl font-semibold">
+        Employment Details
+      </h2>
 
-      {/* TITLE */}
-      <h2 className="text-xl font-semibold">Employment Details</h2>
-
-      {/* EMPLOYMENT TYPE */}
       <select
-        {...register("employmentType", { required: true })}
+        {...register("employmentType")}
         className="input"
       >
-        <option value="">Select Employment Type</option>
-        <option value="employed">Employed</option>
-        <option value="self-employed">Self Employed</option>
+        <option value={EmploymentType.SALARIED}>
+          Employed
+        </option>
+
+        <option
+          value={
+            EmploymentType.SELF_EMPLOYED
+          }
+        >
+          Self Employed
+        </option>
       </select>
 
-      {/* ================= EMPLOYED ================= */}
-      {employmentType === "employed" && (
+      {employmentType ===
+        EmploymentType.SALARIED && (
         <div className="space-y-4">
-
           <input
-            {...register("companyName", { required: true })}
+            {...register("companyName")}
             placeholder="Company Name"
             className="input"
           />
 
           <input
-            {...register("income", { required: true })}
+            type="number"
+            {...register("monthlyIncome", {
+              valueAsNumber: true,
+            })}
             placeholder="Monthly Income ₹"
             className="input"
           />
 
           <FileUpload
             label="Upload Salary Slip"
-            defaultValue={data?.incomeProof}
-            onUpload={(url: string | null) => {
-              updateData({ incomeProof: url || "" });
+            onUpload={(url) => {
+              if (!url) return;
+
+              setLoan(
+                (prev: LoanApplication) => ({
+                  ...prev,
+
+                  documents: [
+                    ...prev.documents.filter(
+                      (
+                        d: LoanDocument
+                      ) =>
+                        d.type !== DocumentType.SALARY_SLIP
+                    ),
+
+                    {
+                      id: crypto.randomUUID(),
+
+                      type: DocumentType.SALARY_SLIP,
+
+                      fileName:
+                        "Salary Slip",
+
+                      fileUrl: url,
+
+                      uploadedAt:
+                        new Date(),
+                    },
+                  ],
+                })
+              );
             }}
           />
-
         </div>
       )}
 
-      {/* ================= SELF EMPLOYED ================= */}
-      {employmentType === "self-employed" && (
+      {employmentType ===
+        EmploymentType.SELF_EMPLOYED && (
         <div className="space-y-4">
-
           <input
-            {...register("businessName", { required: true })}
+            {...register("businessName")}
             placeholder="Business Name"
             className="input"
           />
 
           <input
-            {...register("turnover", { required: true })}
+            type="number"
+            {...register(
+              "annualTurnover",
+              {
+                valueAsNumber: true,
+              }
+            )}
             placeholder="Annual Turnover ₹"
             className="input"
           />
@@ -91,24 +228,66 @@ export default function Employment({ next, back }: any) {
             {...register("businessType")}
             className="input"
           >
-            <option value="">Business Type (Optional)</option>
-            <option value="proprietorship">Proprietorship</option>
-            <option value="partnership">Partnership</option>
-            <option value="pvt-ltd">Private Ltd</option>
+            <option value="">
+              Select Business Type
+            </option>
+
+            <option value="Proprietorship">
+              Proprietorship
+            </option>
+
+            <option value="Partnership">
+              Partnership
+            </option>
+
+            <option value="Private Limited">
+              Private Limited
+            </option>
+
+            <option value="LLP">
+              LLP
+            </option>
           </select>
 
           <FileUpload
             label="Upload ITR / Business Proof"
-            defaultValue={data?.incomeProof}
-            onUpload={(url: string | null) => {
-              updateData({ incomeProof: url || "" });
+            onUpload={(url) => {
+              if (!url) return;
+
+              setLoan(
+                (prev: LoanApplication) => ({
+                  ...prev,
+
+                  documents: [
+                    ...prev.documents.filter(
+                      (
+                        d: LoanDocument
+                      ) =>
+                       d.type !== DocumentType.BUSINESS_PROOF
+                    ),
+
+                    {
+                      id: crypto.randomUUID(),
+
+                      type:
+                       DocumentType.BUSINESS_PROOF,
+
+                      fileName:
+                        "Business Proof",
+
+                      fileUrl: url,
+
+                      uploadedAt:
+                        new Date(),
+                    },
+                  ],
+                })
+              );
             }}
           />
-
         </div>
       )}
 
-      {/* BUTTONS */}
       <div className="flex gap-3">
         <button
           type="button"
@@ -118,11 +297,13 @@ export default function Employment({ next, back }: any) {
           Back
         </button>
 
-        <button type="submit" className="btn-primary">
+        <button
+          type="submit"
+          className="btn-primary"
+        >
           Continue
         </button>
       </div>
-
     </form>
   );
 }
